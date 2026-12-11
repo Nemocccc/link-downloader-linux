@@ -7,8 +7,12 @@
 ## 安装（普通用户，不需要 root）
 
 ```bash
-git clone https://github.com/MoyerZhang-Claude/link-downloader.git
-cd link-downloader
+# 一行安装（自动拉取本仓库 linux-port 分支的源码）
+curl -fsSL https://raw.githubusercontent.com/Nemocccc/link-downloader-linux/linux-port/linux/install.sh | bash
+
+# 或者先 clone
+git clone -b linux-port https://github.com/Nemocccc/link-downloader-linux.git
+cd link-downloader-linux
 ./linux/install.sh
 ```
 

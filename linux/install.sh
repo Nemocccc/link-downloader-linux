@@ -10,11 +10,21 @@
 #
 # 如果这个脚本旁边就是一个打包好的目录（里面有 link-downloader 可执行文件），
 # 会按「解压即用」的方式安装，不创建 venv。
+# 也可以直接通过网络跑（不需要先 clone）：
+#   curl -fsSL https://raw.githubusercontent.com/Nemocccc/link-downloader-linux/linux-port/linux/install.sh | bash
+#   带参数时：... | bash -s -- --with-engine
 set -euo pipefail
 
 APP_TITLE="链接解析下载器"
 APP_ID="link-downloader"
-HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_URL="${REPO_URL:-https://github.com/Nemocccc/link-downloader-linux.git}"
+REPO_BRANCH="${REPO_BRANCH:-linux-port}"
+SELF="${BASH_SOURCE[0]:-}"
+if [ -n "$SELF" ] && [ -f "$SELF" ]; then
+    HERE="$(cd "$(dirname "$SELF")" && pwd)"
+else
+    HERE=""                     # 通过 curl | bash 跑：没有本地脚本文件
+fi
 
 PREFIX="${XDG_DATA_HOME:-$HOME/.local/share}/$APP_ID"
 INSTALL_DEPS=1
@@ -36,15 +46,23 @@ while [ $# -gt 0 ]; do
     esac
 done
 
-# 找源码根目录：本脚本在 <repo>/linux/ 里；打包模式时本脚本和可执行文件同目录
-if [ -f "$HERE/../main.py" ] && [ -d "$HERE/../app" ]; then
+# 找源码根目录：本脚本在 <repo>/linux/ 里；打包模式时本脚本和可执行文件同目录；
+# 网络模式（curl | bash）先浅克隆一份到临时目录
+if [ -n "$HERE" ] && [ -f "$HERE/../main.py" ] && [ -d "$HERE/../app" ]; then
     SRC="$(cd "$HERE/.." && pwd)"
     MODE=source
-elif [ -x "$HERE/link-downloader" ] || [ -x "$HERE/链接解析下载器" ]; then
+elif [ -n "$HERE" ] && { [ -x "$HERE/link-downloader" ] || [ -x "$HERE/链接解析下载器" ]; }; then
     SRC="$HERE"
     MODE=bundle
+elif command -v git >/dev/null 2>&1; then
+    CLONE_DIR="$(mktemp -d "${TMPDIR:-/tmp}/link-downloader.XXXXXX")"
+    trap 'rm -rf "$CLONE_DIR"' EXIT
+    say "从 $REPO_URL 拉取源码（分支 $REPO_BRANCH）"
+    git clone --depth 1 -b "$REPO_BRANCH" "$REPO_URL" "$CLONE_DIR/src" >&2
+    SRC="$CLONE_DIR/src"
+    MODE=source
 else
-    die "找不到程序文件：既不是源码目录（没有 main.py/app），也不是解压好的安装包目录。"
+    die "找不到程序文件，也没有 git：请先 git clone 本仓库再运行 linux/install.sh"
 fi
 
 if [ "$DO_UNINSTALL" = 1 ]; then

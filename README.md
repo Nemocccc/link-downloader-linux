@@ -4,9 +4,15 @@
 > 只正式维护 Windows / Android，本分支 `linux-port` 增加了在 Linux 上运行所需的平台判断，以及用户级安装脚本。
 >
 > 安装（不需要 root，需要系统里有 python3 3.10+ 和 ffmpeg）：
+>
+> 一行安装，自动拉取源码：
 > ```
-> git clone -b linux-port https://github.com/Nemocccc/link-downloader.git
-> cd link-downloader
+> curl -fsSL https://raw.githubusercontent.com/Nemocccc/link-downloader-linux/linux-port/linux/install.sh | bash
+> ```
+> 或者先 clone 再装：
+> ```
+> git clone -b linux-port https://github.com/Nemocccc/link-downloader-linux.git
+> cd link-downloader-linux
 > ./linux/install.sh
 > ```
 > 改了哪些地方、有哪些限制见 [linux/README.md](linux/README.md)；纯补丁在 `linux/linux-port.patch`。
