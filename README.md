@@ -1,5 +1,16 @@
 # 链接解析下载器
 
+> **本仓库是 Linux 适配 fork。** 上游 [MoyerZhang-Claude/link-downloader](https://github.com/MoyerZhang-Claude/link-downloader)
+> 只正式维护 Windows / Android，本分支 `linux-port` 增加了在 Linux 上运行所需的平台判断，以及用户级安装脚本。
+>
+> 安装（不需要 root，需要系统里有 python3 3.10+ 和 ffmpeg）：
+> ```
+> git clone -b linux-port https://github.com/Nemocccc/link-downloader.git
+> cd link-downloader
+> ./linux/install.sh
+> ```
+> 改了哪些地方、有哪些限制见 [linux/README.md](linux/README.md)；纯补丁在 `linux/linux-port.patch`。
+
 ## 使用条款与免责声明
 
 - **用途范围**：本项目主要用于技术研究、学习与个人备份。用户仅可处理其本人依法享有合法权利或已取得权利人明确授权的内容。
