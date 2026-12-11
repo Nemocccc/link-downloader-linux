@@ -1,7 +1,8 @@
 # 链接解析下载器
 
-> **本仓库是 Linux 适配 fork。** 上游 [MoyerZhang-Claude/link-downloader](https://github.com/MoyerZhang-Claude/link-downloader)
-> 只正式维护 Windows / Android，本分支 `linux-port` 增加了在 Linux 上运行所需的平台判断，以及用户级安装脚本。
+> **Linux 适配 fork（非官方）。** 上游 [MoyerZhang-Claude/link-downloader](https://github.com/MoyerZhang-Claude/link-downloader)
+> 只正式维护 Windows / Android，并说明不接受 Linux PR。本仓库基于上游 2.7.0，在 `linux-port` 分支加了
+> Linux 运行支持和用户级安装脚本；Windows / Android 的代码路径没有改动。
 >
 > 安装（不需要 root，需要系统里有 python3 3.10+ 和 ffmpeg）：
 >
@@ -15,7 +16,15 @@
 > cd link-downloader-linux
 > ./linux/install.sh
 > ```
-> 改了哪些地方、有哪些限制见 [linux/README.md](linux/README.md)；纯补丁在 `linux/linux-port.patch`。
+>
+> 在 Fedora 44 / Python 3.14 上验证过：界面能启动、真实链接解析、用程序自己的下载器实际下载成功、安装脚本可安装。
+> 未逐项回归：图文、弹幕、批量解析、托盘通知。
+>
+> 限制：内置浏览器相关功能（网页嗅探、网站登录、Cookie 刷新）、全局快捷键、任务栏进度、软件内自动更新在 Linux 不可用；
+> 登录信息没有 DPAPI，落盘为明文（权限 0600）；网盘 / BT / Telegram 需要自己用 Go 编译引擎（`./linux/install.sh --with-engine`）。
+>
+> 改动明细见 [linux/README.md](linux/README.md)，纯补丁在 `linux/linux-port.patch`。
+> GPL-3.0，保留原 LICENSE 与作者署名；使用问题请提到本仓库，不要打扰上游。
 
 ## 使用条款与免责声明
 
