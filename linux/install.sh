@@ -11,14 +11,14 @@
 # 如果这个脚本旁边就是一个打包好的目录（里面有 link-downloader 可执行文件），
 # 会按「解压即用」的方式安装，不创建 venv。
 # 也可以直接通过网络跑（不需要先 clone）：
-#   curl -fsSL https://raw.githubusercontent.com/Nemocccc/link-downloader-linux/linux-port/linux/install.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/Nemocccc/link-downloader-linux/main/linux/install.sh | bash
 #   带参数时：... | bash -s -- --with-engine
 set -euo pipefail
 
 APP_TITLE="链接解析下载器"
 APP_ID="link-downloader"
 REPO_URL="${REPO_URL:-https://github.com/Nemocccc/link-downloader-linux.git}"
-REPO_BRANCH="${REPO_BRANCH:-linux-port}"
+REPO_BRANCH="${REPO_BRANCH:-main}"
 SELF="${BASH_SOURCE[0]:-}"
 if [ -n "$SELF" ] && [ -f "$SELF" ]; then
     HERE="$(cd "$(dirname "$SELF")" && pwd)"

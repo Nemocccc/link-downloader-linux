@@ -1,18 +1,18 @@
 # 链接解析下载器
 
 > **Linux 适配 fork（非官方）。** 上游 [MoyerZhang-Claude/link-downloader](https://github.com/MoyerZhang-Claude/link-downloader)
-> 只正式维护 Windows / Android，并说明不接受 Linux PR。本仓库基于上游 2.7.0，在 `linux-port` 分支加了
+> 只正式维护 Windows / Android，并说明不接受 Linux PR。本仓库基于上游 2.7.0，加了
 > Linux 运行支持和用户级安装脚本；Windows / Android 的代码路径没有改动。
 >
 > 安装（不需要 root，需要系统里有 python3 3.10+ 和 ffmpeg）：
 >
 > 一行安装，自动拉取源码：
 > ```
-> curl -fsSL https://raw.githubusercontent.com/Nemocccc/link-downloader-linux/linux-port/linux/install.sh | bash
+> curl -fsSL https://raw.githubusercontent.com/Nemocccc/link-downloader-linux/main/linux/install.sh | bash
 > ```
 > 或者先 clone 再装：
 > ```
-> git clone -b linux-port https://github.com/Nemocccc/link-downloader-linux.git
+> git clone https://github.com/Nemocccc/link-downloader-linux.git
 > cd link-downloader-linux
 > ./linux/install.sh
 > ```
