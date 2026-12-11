@@ -13,9 +13,13 @@ def app_root():
 
 
 def data_root():
-    """用户数据目录 %APPDATA%\\VideoDownloader：设置、下载历史、未完成的任务、网站登录信息、头像、日志、内核更新。
-    装在 Program Files 里也能写；卸载 / 升级软件不会丢。B站登录和网盘账号本来就在这里。"""
-    return os.path.join(os.environ.get('APPDATA') or os.path.expanduser('~'), 'VideoDownloader')
+    """用户数据目录：Windows 是 %APPDATA%\\VideoDownloader，安卓由 android_bridge 把 APPDATA 指到 App 私有目录，
+    Linux 走 XDG（~/.local/share/VideoDownloader）：设置、下载历史、未完成的任务、网站登录信息、头像、日志、内核更新。
+    装在只读目录里也能写；卸载 / 升级软件不会丢。"""
+    if os.environ.get('APPDATA'):
+        return os.path.join(os.environ['APPDATA'], 'VideoDownloader')
+    base = os.environ.get('XDG_DATA_HOME') or os.path.join(os.path.expanduser('~'), '.local', 'share')
+    return os.path.join(base, 'VideoDownloader')
 
 
 ROOT = app_root()
@@ -218,8 +222,24 @@ class Settings:
         os.replace(tmp, CONFIG_PATH)
 
 
-def ffmpeg_dir():
+def _find_tool(name):
+    """找可执行文件：优先程序自带的 ffmpeg 文件夹（Windows 是 .exe），其次系统 PATH（Linux 一般用发行版装的 ffmpeg）。"""
     for d in (os.path.join(ROOT, 'ffmpeg'), os.path.join(getattr(sys, '_MEIPASS', ROOT), 'ffmpeg')):
-        if os.path.isfile(os.path.join(d, 'ffmpeg.exe')):
-            return d
-    return None
+        for fn in (name + '.exe', name):
+            p = os.path.join(d, fn)
+            if os.path.isfile(p):
+                return p
+    return shutil.which(name)
+
+
+def ffmpeg_bin():
+    return _find_tool('ffmpeg')
+
+
+def ffprobe_bin():
+    return _find_tool('ffprobe')
+
+
+def ffmpeg_dir():
+    exe = _find_tool('ffmpeg')
+    return os.path.dirname(exe) if exe else None

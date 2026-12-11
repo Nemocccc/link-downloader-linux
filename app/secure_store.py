@@ -80,6 +80,10 @@ def write(path, data):
     with _lock:
         with open(tmp, 'wb') as f:
             f.write(blob)
+        try:
+            os.chmod(tmp, 0o600)        # Linux / 安卓：只有当前用户能读（Windows 上用 ACL，不需要）
+        except OSError:
+            pass
         os.replace(tmp, path)
 
 

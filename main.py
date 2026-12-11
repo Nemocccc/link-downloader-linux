@@ -55,7 +55,10 @@ def selftest(out_path, urls):
         browser.shutdown()
         blob = secure_store.protect(b'selftest')
         good = secure_store.unprotect(blob) == b'selftest' and b'selftest' not in blob
-        lines.insert(3, f'secure store: {"ok" if good else "FAIL"}')
+        if not secure_store.available():
+            lines.insert(3, 'secure store: 明文（本平台没有系统加密）')
+        else:
+            lines.insert(3, f'secure store: {"ok" if good else "FAIL"}')
     except Exception as e:  # noqa: BLE001
         lines.insert(2, f'browser: FAIL {type(e).__name__}: {e}')
     with open(out_path, 'w', encoding='utf-8') as f:

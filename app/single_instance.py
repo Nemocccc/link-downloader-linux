@@ -29,8 +29,10 @@ class SingleInstance:
     def __init__(self, name=None):
         name = name or default_name()
         self._mutex = self._event = None
+        self._fh = None
         self.primary = True
         if sys.platform != 'win32':
+            self._lock_posix()
             return
         self._kernel = ctypes.WinDLL('kernel32', use_last_error=True)
         for name_, args, result in (
@@ -63,10 +65,41 @@ class SingleInstance:
             self.close()
             raise
 
+    def _lock_posix(self):
+        """Linux：数据目录里的 flock 文件，进程退出（包括崩溃）时由系统自动释放。"""
+        import fcntl
+        from .config import DATA
+        try:
+            os.makedirs(DATA, exist_ok=True)
+            fh = open(os.path.join(DATA, 'instance.lock'), 'a+')
+            fcntl.flock(fh.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError:
+            self.primary = False
+            return
+        self._fh = fh
+        try:
+            fh.seek(0)
+            fh.truncate()
+            fh.write(str(os.getpid()))
+            fh.flush()
+        except OSError:
+            pass
+
     def activation_requested(self):
         return bool(self._event and self._kernel.WaitForSingleObject(self._event, 0) == 0)
 
     def close(self):
+        if self._fh is not None:
+            try:
+                import fcntl
+                fcntl.flock(self._fh.fileno(), fcntl.LOCK_UN)
+            except OSError:
+                pass
+            try:
+                self._fh.close()
+            except OSError:
+                pass
+            self._fh = None
         if self._mutex:
             if self.primary:
                 self._kernel.ReleaseMutex(self._mutex)
